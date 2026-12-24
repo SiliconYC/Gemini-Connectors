@@ -2,7 +2,13 @@
 
 让 Gemini 网页端通过 MCP 访问你指定的本机项目。首个连接器 **easy-toolbox** 支持查文件、改代码、操作 Git 和执行预先批准的任务。
 
-**已收到同事发来的域名和 Token？** 直接看[员工三步接入](docs/guides/team-onboarding.md)。给团队分配地址请看[管理员手册](docs/guides/team-admin.md)。
+| 你的情况 | 从这里开始 |
+| --- | --- |
+| A · 个人用户，自己选公网入口 | [5 分钟快速上手](#个人安装) |
+| B · 同事，已收到专属子域名和 Token | [2 分钟三步接入](docs/guides/team-onboarding.md) |
+| C · 管理员，给团队分配或回收地址 | [团队管理员手册](docs/guides/team-admin.md) |
+
+**先确认 Gemini 有入口。** 打开 [Gemini 网页版](https://gemini.google.com/)，检查 Settings → Connected Apps → Custom apps，也可能显示为 Connectors → Custom App。按 [Google 当前说明](https://support.google.com/gemini/answer/17209137?hl=en)，需年满 18 岁、位于美国、使用个人 Google 账号、开启历史记录并使用英文界面，工作或学校账号暂不支持。公司项目还须得到组织许可，不能把未获准的内容接入个人账号。
 
 默认只读，监听 `127.0.0.1`。代码仓、本机配置和业务工作区分开存放。写权限、Git 权限和固定任务按工作区单独授权，批量修改与删除使用外置备份。**完整连接 URL 等同于访问密钥**，只交给受信任的客户端。[了解安全边界](SECURITY.md)
 
@@ -16,35 +22,63 @@
 
 已有 HTTPS 反向代理，或只想本地测试？选择 `manual`。一次 MCP 会话可能包含多次 HTTP 请求，请以厂商当前配额为准。
 
-## 5 分钟快速上手
+## 个人安装
 
-准备 Git、[Python 3.11+](https://www.python.org/downloads/)（含 venv）和一个已有项目目录。首次启动会联网安装依赖，耗时取决于网络。向导会在用户目录创建独立 Python 环境，无需激活环境。将下方地址换成仓库页面 **Code → HTTPS** 的克隆地址。
+预计 5 分钟，不含账号开通、下载或 DNS 生效时间。准备 [Git](https://git-scm.com/downloads)、带 venv 的 [Python 3.11+](https://www.python.org/downloads/) 和一个允许 Gemini 读取的项目文件夹。
+
+### 1. 检查环境并克隆
+
+在业务项目以外的目录打开终端。Windows PowerShell 执行 `git --version` 和 `py -3 --version`，macOS / Linux 执行 `git --version` 和 `python3 --version`。确认版本后运行以下两行。
 
 ```sh
-git clone https://github.com/<owner>/Gemini-Connectors.git
+git clone --branch main https://github.com/SiliconYC/Gemini-Connectors.git
 cd Gemini-Connectors
 ```
+
+### 2. 选入站方式并运行向导
+
+先按[隧道操作手册](docs/guides/cloudflare-tunnel.md)准备一种通道。已有域名选 1，个人长期免域名选 2，快速试用选 3。选 4 可以只在本机测试，此时没有可供 Gemini 访问的公网地址。
 
 **Windows 10 / 11 · PowerShell**
 
 ```powershell
-.\scripts\setup.ps1 init
-.\scripts\setup.ps1 doctor
+.\scripts\setup.ps1 init --autostart
 ```
 
 **macOS / Linux · 终端**
 
 ```sh
-sh scripts/setup.sh init
-sh scripts/setup.sh doctor
+sh scripts/setup.sh init --autostart
 ```
 
-1. 输入工作区别名与实际目录，例如 `~/Documents/my-project`。首次使用建议所有写权限和任务都按回车跳过。
-2. 选择隧道并按提示填写。Cloudflare 会按需下载便携客户端。Tailscale 或 ngrok 需先安装对应 CLI。[四种模式与非交互参数](docs/guides/cloudflare-tunnel.md)
-3. 选择登录自启后会立即启动并自动运行 `doctor`。之后可随时单独运行 `doctor`。跳过自启时请按[前台运行说明](docs/guides/autostart.md)先启动服务。
-4. 体检全部通过后，复制最后的私密 HTTPS 地址到 Gemini → Connectors → Custom App，核对工具再连接。建议先问「列出我的工作区和顶层目录，不要修改文件」。
+- 别名按回车采用 `main`。项目目录填写你要授权的已有文件夹，例如 `~/Documents/my-project`。不要选本仓库或整个用户目录。
+- 第一次接入建议对文件写入、Git 提交、拉取推送、任务白名单和添加其他工作区都直接按回车，保持只读。
+- 输入通道编号。需要域名时只填主机名，凭据只粘贴到隐藏提示中。命令会准备独立环境、安装用户登录任务并立即启动。若选择前台运行，将 `--autostart` 改成 `--no-autostart` 并按[前台运行说明](docs/guides/autostart.md#前台运行)启动。
 
-首次使用前，请确认你的 Gemini 账号已提供 Custom App 入口。电脑关机、休眠或退出登录期间无法从云端访问。
+### 3. 体检并复制地址
+
+自动启动后会执行 `doctor`。公网 HTTPS 应显示 `/mcp 401` 和 MCP 握手成功。终端末尾会显示一条私密 HTTPS 地址。要重新获取地址，在仓库目录执行对应命令。
+
+```powershell
+.\scripts\setup.ps1 doctor --wait 60
+```
+
+```sh
+sh scripts/setup.sh doctor --wait 60
+```
+
+失败时看[排错速查](docs/guides/cloudflare-tunnel.md#排错速查)。请勿发送终端截图、完整地址或 Token。电脑休眠、关机或用户退出登录后，云端将无法使用本机服务。
+
+## 接入 Gemini
+
+1. 在 [Gemini 网页版](https://gemini.google.com/) 打开 **Settings → Connected Apps → Custom apps → Add a custom app**。若界面显示 **Connectors**，选择 **Custom App**。
+2. 在 MCP server URL 一栏粘贴 `doctor` 最后显示的完整 HTTPS 地址。保留整个随机路径。不要填写裸域名、普通 `/mcp`、Tunnel Token 或 ngrok Authtoken。
+3. 点 **Next**。如有名称栏，填写 `EasyToolbox`。本向导用地址中的随机路径鉴权，无需额外的 OAuth 客户端凭据。若页面强制要求其他认证，请先核实客户端是否兼容。
+4. 核对应用、工具与数据范围。理解并接受页面所列风险后，再勾选确认并点 **Connect**。回到新对话，输入 `@` 选中刚连接的应用，发送下面的只读指令。
+
+> 请调用 get_workspace_info，只报告工作区数量和读写权限，不要修改任何文件。
+
+确认出现实际工具调用，数量和权限与体检表一致。新增白名单任务或远端工具后，在 Connected Apps 刷新工具列表。若没有刷新选项，重新连接应用。轮换路径后必须改用新地址。[Google 操作说明](https://support.google.com/gemini/answer/17209137?hl=en)
 
 ## 工具清单
 
