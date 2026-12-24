@@ -46,6 +46,9 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "NGROK_AUTHTOKEN",
         "CF_API_TOKEN",
         "CLOUDFLARE_API_TOKEN",
+        "GC_TEAM_CODE",
+        "GC_DEPLOY_TOKEN",
+        "GC_PROVISION_TOKEN",
     ):
         monkeypatch.delenv(key, raising=False)
     return directory

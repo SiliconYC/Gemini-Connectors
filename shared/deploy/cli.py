@@ -22,7 +22,13 @@ def dispatch(args: argparse.Namespace) -> int:
     if args.home:
         os.environ["GEMINI_CONNECTORS_HOME"] = args.home
     home = home_dir()
+    if args.command == "team":
+        from .team import manage
+
+        return manage(args, home)
     if args.command == "init":
+        if (home / "team.json").exists():
+            raise SetupError("团队配置请用 team join 编辑工作区，退出请用 team leave。")
         settings, install = wizard.initialize(args, home)
         if not install:
             print(
@@ -38,7 +44,7 @@ def dispatch(args: argparse.Namespace) -> int:
         return 0
     settings = load(home)
     if args.command == "doctor":
-        return doctor(home, settings, args.wait)
+        return doctor(home, settings, args.wait, redact=args.redact)
     if args.command == "autostart":
         states = autostart.manage(home, settings.deployment.mode, args.action)
         for role, state in states.items():
@@ -52,6 +58,8 @@ def dispatch(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     for name in PRIVATE_ENV:
+        if name == "GC_TEAM_CODE" and args.command == "team" and args.action == "join":
+            continue
         if args.command != "init" or name not in TOKEN_VARS.values():
             os.environ.pop(name, None)
     try:
@@ -76,6 +84,8 @@ def main(argv: list[str] | None = None) -> int:
         tarfile.TarError,
     ) as exc:
         error = f"{type(exc).__name__}，请检查目录、工作区、网络和隧道客户端。"
+    finally:
+        os.environ.pop("GC_TEAM_CODE", None)
     if sys.stderr:
         print(
             ("FAIL | 配置 | " if args.command == "doctor" else "错误：") + error,

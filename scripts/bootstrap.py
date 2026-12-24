@@ -20,7 +20,8 @@ from shared.deploy.paths import (
 
 
 def bootstrap(args: list[str]) -> int:
-    if "-h" in args or "--help" in args or args == ["--version"]:
+    admin = args[:1] == ["admin"]
+    if not admin and ("-h" in args or "--help" in args or args == ["--version"]):
         parser().parse_args(args)
         return 0
     home = home_dir()
@@ -30,8 +31,8 @@ def bootstrap(args: list[str]) -> int:
     digest = hashlib.sha256(requirements.read_bytes()).hexdigest().encode()
     marker = runtime / ".dependencies"
     if not interpreter.exists() or not marker.exists() or marker.read_bytes() != digest:
-        if not args or args[0] != "init":
-            raise SetupError("需要先运行 setup 的 init 命令以准备运行环境。")
+        if not admin and args[:1] != ["init"] and args[:1] != ["team"]:
+            raise SetupError("请先运行 init 或 team join 准备运行环境。")
         private_dir(home)
         env = public_env()
         for name in ("PIP_TARGET", "PIP_PREFIX", "PIP_USER", "PIP_ROOT"):
@@ -74,12 +75,24 @@ def bootstrap(args: list[str]) -> int:
         )
         save(marker, digest)
     child_env = public_env()
-    if args and args[0] == "init":
+    entry = ENTRY
+    if admin:
+        entry = ROOT / "scripts" / "admin" / "team.py"
+        args = args[1:]
+        if args[:1] == ["deploy"]:
+            for key in ("GC_DEPLOY_TOKEN", "GC_PROVISION_TOKEN", "CF_DOMAIN"):
+                if key in os.environ and not (
+                    key == "GC_PROVISION_TOKEN" and "--keep-runtime" in args
+                ):
+                    child_env[key] = os.environ[key]
+    elif args[:2] == ["team", "join"] and "GC_TEAM_CODE" in os.environ:
+        child_env["GC_TEAM_CODE"] = os.environ["GC_TEAM_CODE"]
+    elif args and args[0] == "init":
         for key in ("CF_TUNNEL_TOKEN", "NGROK_AUTHTOKEN"):
             if key in os.environ:
                 child_env[key] = os.environ[key]
     return subprocess.call(
-        [str(interpreter), "-I", "-B", "-X", "utf8", str(ENTRY), *args], env=child_env
+        [str(interpreter), "-I", "-B", "-X", "utf8", str(entry), *args], env=child_env
     )
 
 

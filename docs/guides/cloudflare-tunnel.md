@@ -1,6 +1,6 @@
 # 隧道配置与命令参考
 
-收到专属域名和凭据时请直接看[员工手册](team-onboarding.md)。下文从代码仓根目录运行，macOS / Linux 将 `.\scripts\setup.ps1` 替换成 `sh scripts/setup.sh`。
+收到公司邀请、共享口令或专属域名和凭据时请直接看[员工手册](team-onboarding.md)。团队自助申请使用 `team join`。下文从代码仓根目录运行，macOS / Linux 将 `.\scripts\setup.ps1` 替换成 `sh scripts/setup.sh`。
 
 ## 先选一种通道
 

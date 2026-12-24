@@ -1,6 +1,7 @@
 import secrets
 from pathlib import Path, PureWindowsPath
 
+from scripts.admin.team_store import generate
 from scripts.audit_public import scan
 from shared.path_guard.guard import api_敏感
 
@@ -17,6 +18,10 @@ def test_public_gate():
         "CF_API_TOKEN=" + repr(private),
         "export CF_TUNNEL_TOKEN=" + private,
         "Bearer " + private,
+        generate(),
+        "cfut_" + private,
+        "GC_DEPLOY_TOKEN=" + private,
+        "https://gc-team-" + secrets.token_hex(8) + ".demo.workers.dev",
     ]:
         result = scan("note.md", text.encode())
         assert result and text not in str(result)
@@ -31,6 +36,10 @@ def test_public_gate():
         "config.local.json",
         "tunnel.log.1.gz",
         ".cloudflared/client.json",
+        "admin/credentials.dat",
+        "team.json",
+        "admin/team-invite.md",
+        ".dev.vars",
     ):
         assert scan(name, b"")
     for name in ("test.env", "test.dpapi", "key.token", ".ssh", ".aws", ".cloudflared"):

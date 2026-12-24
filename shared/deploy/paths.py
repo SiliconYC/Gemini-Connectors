@@ -16,6 +16,12 @@ PRIVATE_ENV = {
     "NGROK_AUTHTOKEN",
     "CF_API_TOKEN",
     "CLOUDFLARE_API_TOKEN",
+    "GC_TEAM_CODE",
+    "GC_DEPLOY_TOKEN",
+    "GC_PROVISION_TOKEN",
+    "CF_ACCOUNT_ID",
+    "CF_ZONE_ID",
+    "CF_DOMAIN",
 }
 
 
@@ -57,7 +63,16 @@ def home_dir() -> Path:
         and (home.stat().st_uid != os.getuid() or home.stat().st_mode & 0o077)
     ):
         raise SetupError("请将本机配置目录设为当前用户所有、权限 0700。")
-    for name in ("config.json", "bin", "runtime", "logs", "backups", "scripts"):
+    for name in (
+        "config.json",
+        "team.json",
+        "admin",
+        "bin",
+        "runtime",
+        "logs",
+        "backups",
+        "scripts",
+    ):
         if api_链接(home / name):
             raise SetupError("配置目录中的链接不能用于部署。")
     cfg = home / "config.json"

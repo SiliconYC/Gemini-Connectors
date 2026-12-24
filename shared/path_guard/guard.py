@@ -31,6 +31,12 @@ from pathlib import Path, PureWindowsPath
     "id_ed25519",
     "id_ed25519.*",
     "credentials*.json",
+    "credentials.dat",
+    "team.json",
+    "team-invite.md",
+    ".dev.vars",
+    ".dev.vars.*",
+    ".wrangler",
     "*secret*",
     ".gemini-connectors",
 )

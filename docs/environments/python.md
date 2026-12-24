@@ -6,7 +6,7 @@
 
 运行 `.\scripts\setup.ps1 init --help` 或 `sh scripts/setup.sh init --help` 可以离线查看参数，不会创建环境或读取现有配置。若 Windows 的脚本执行策略限制 PowerShell 文件，可直接运行 `py -3 -I -B -X utf8 scripts/bootstrap.py init`，无需修改系统策略。
 
-[Windows 入口](../../scripts/setup.ps1)和[终端入口](../../scripts/setup.sh)使用 [bootstrap.py](../../scripts/bootstrap.py) 在用户配置目录下创建 `runtime` 虚拟环境。首次运行 `init` 时按 [requirements.txt](../../requirements.txt) 安装 MCP 2.x 及其依赖。再次运行会比较依赖清单摘要。依赖变化后先执行 `init` 重新准备环境，然后更新自启。请不要把虚拟环境、日志、配置、下载的客户端或密钥复制到代码仓。
+[Windows 入口](../../scripts/setup.ps1)和[终端入口](../../scripts/setup.sh)使用 [bootstrap.py](../../scripts/bootstrap.py) 在用户配置目录下创建 `runtime` 虚拟环境。首次运行 `init`、`team` 或仓库专用的 `admin` 命令时按 [requirements.txt](../../requirements.txt) 安装 MCP 2.x 及其依赖。再次运行会比较依赖清单摘要。依赖变化后用个人模式 `init` 或团队模式 `team join` 重新准备环境并更新自启。`admin` 命令只加载仓库内的管理脚本，员工的服务进程和 wheel 不包含管理员程序。请不要把虚拟环境、日志、配置、下载的客户端或密钥复制到代码仓。
 
 ## 已有 Python 环境
 
@@ -20,11 +20,12 @@ python -X utf8 scripts/connector.py init --help
 
 ## 开发与发布检查
 
-在仓库根目录使用独立开发环境。不要让测试依赖进入服务的运行环境。测试使用临时工作区、临时 Git 仓库、模拟厂商响应和随机回环端口，不注册系统自启。
+在仓库根目录使用独立开发环境。运行 Worker 测试或维护者发版时另需 Node.js 22+，只用内置测试框架，无需 npm 安装。员工与管理员日常使用不需要 Node。不要让测试依赖进入服务的运行环境。测试使用临时工作区、临时 Git 仓库、模拟厂商响应和随机回环端口，不注册系统自启。
 
 ```sh
 python -X utf8 -m pip install -r requirements.txt pytest pyright ruff
 python -X utf8 -m pytest
+node --test services/team-provisioner/worker.test.mjs
 python -X utf8 -m pyright
 python -X utf8 -m ruff check .
 python -X utf8 -m ruff format --check .

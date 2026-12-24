@@ -2,5 +2,6 @@
 *.ps1 text eol=crlf
 *.txt text eol=lf
 *.md text eol=lf
+*.mjs text eol=lf
 shared/version.py text eol=lf
 LICENSE text eol=lf

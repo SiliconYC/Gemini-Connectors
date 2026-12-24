@@ -8,6 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = {
+    "团队口令": r"(?<![A-Za-z0-9-])[A-HJ-NP-Z2-9]{4}(?:-[A-HJ-NP-Z2-9]{4}){6}(?![A-Za-z0-9-])",
+    "团队凭据": r"""(?i)(?:\b(?:cfut|cfat)_[a-z0-9_-]{24,}|(?:GC_PROVISION_TOKEN|GC_DEPLOY_TOKEN|GC_TEAM_CODE|CF_TOKEN|ADMIN_HASH)["']?\s*[:=]\s*["']?[a-z0-9_-]{24,})""",
+    "私有发号服务": r"(?i)gc-team-[a-f0-9]{16}\.[a-z0-9-]+\.workers\.dev",
     "个人目录": r"""(?i)(?:[a-z]:[\\/]+(?:users|documents and settings|projects|[0-9]+-coding)[\\/]+|/(?:Users|home)/)[^<\s$\\/{"']+""",
     "私钥": r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----",
     "凭据串": r"(?<![\w-])(?:eyJ[A-Za-z0-9_+/=-]{48,}|(?:gh[pousr]_|github_pat_|sk-|AKIA)[A-Za-z0-9_-]{16,})",
@@ -19,7 +22,8 @@ RULES = {
     "带身份的 URL": r"https?://[^/\s@]+:[^/\s@]+@",
 }
 FILES = re.compile(
-    r"(?i)(?:^|/)(?:\.gemini-connectors|\.cloudflared|\.ssh|\.aws|\.kube|logs?|backups|profiles)(?:/|$)"
+    r"(?i)(?:^|/)(?:credentials\.dat|team\.json|team-invite\.md|\.dev\.vars(?:\..+)?|[^/]+\.local\.toml)$|"
+    r"(?:^|/)(?:\.gemini-connectors|\.cloudflared|\.ssh|\.aws|\.kube|logs?|backups|profiles)(?:/|$)"
     r"|(?:^|/)(?:config(?:\.(?!example\.)[^/]+)?\.json|\.env(?:\..+)?|credentials[^/]*\.json|cloudflared\.ya?ml|id_rsa|id_ed25519|[._]netrc|\.npmrc|\.pypirc)$"
     r"|(?:^|/)[^/]*(?:secret|token)[^/]*\.json$"
     r"|\.(?:log(?:\.[^/]+)?|env|token(?:\.[^/]+)?|key|pem|p12|pfx|secret|dpapi|sqlite3?|session|exe|msi|plist|service|local\.json)$"

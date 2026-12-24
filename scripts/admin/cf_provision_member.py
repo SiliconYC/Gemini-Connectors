@@ -97,6 +97,9 @@ def message(repo: str, system: str, domain: str, token: str) -> str:
         else "sh ./Gemini-Connectors/scripts/setup.sh"
     )
     return (
+        f"仅将本段交给本机 AI Agent。请阅读 {repo.removesuffix('.git')}/blob/main/docs/guides/team-agent.md "
+        "并按「管理员单独发号」流程准备环境。\n\n"
+        "以下内容仅供本人使用，请勿发给 Agent。\n"
         f"你的专属域名：{domain}\nTunnel Token（仅限本人此设备使用，请勿转发）：{token}\n"
         "安装 Git 与 Python 3.11+ 后，在准备放置工具的目录依次运行以下两行：\n"
         f"git clone {repo} Gemini-Connectors\n"

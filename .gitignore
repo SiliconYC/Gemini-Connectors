@@ -13,6 +13,13 @@ dist/
 本地测试留痕/
 .gemini-connectors/
 .cloudflared/
+.wrangler/
+.dev.vars*
+node_modules/
+team.json
+team-invite.md
+credentials.dat
+*.local.toml
 .ssh/
 .aws/
 .kube/

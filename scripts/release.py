@@ -181,6 +181,11 @@ def gates(version: Version) -> None:
         subprocess.run([sys.executable, "-B", *args], cwd=ROOT, check=True)
 
     run("-W", "error", "-m", "pytest", "-q")
+    subprocess.run(
+        ["node", "--test", "services/team-provisioner/worker.test.mjs"],
+        cwd=ROOT,
+        check=True,
+    )
     run("-m", "pyright", "--warnings", "--pythonpath", sys.executable)
     run("-m", "ruff", "check", "--no-cache", ".")
     run("-m", "ruff", "format", "--check", "--no-cache", ".")

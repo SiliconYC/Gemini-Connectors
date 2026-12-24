@@ -2,6 +2,8 @@
 
 下列命令均在仓库根目录运行。macOS 和 Linux 将 `.\scripts\setup.ps1` 换为 `sh scripts/setup.sh`。自定义 `GEMINI_CONNECTORS_HOME` 后，每次管理时需使用同一目录。每个目录对应一组独立标识，不会按进程名批量停止其他服务。
 
+**团队设备**首次 `team join` 默认安装自启。交给 Agent 检查时请用 `doctor --redact --wait 60`，避免把完整地址带到对话。`autostart uninstall` 只停止本机托管，不回收云端设备。永久退出请用 `team leave` 并删除 Gemini 里的应用。参见[员工手册](team-onboarding.md)。
+
 ## 常用命令
 
 **Windows PowerShell** · 安装或重新加载

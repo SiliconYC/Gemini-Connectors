@@ -76,7 +76,12 @@ def probe(settings: Installation, base: str) -> str:
 
 
 def doctor(
-    home: Path, settings: Installation, wait: int = 0, require_auto: bool = False
+    home: Path,
+    settings: Installation,
+    wait: int = 0,
+    require_auto: bool = False,
+    *,
+    redact: bool = False,
 ) -> int:
     dep = settings.deployment
     logging.getLogger("httpx2").setLevel(logging.WARNING)
@@ -84,7 +89,9 @@ def doctor(
     deadline = time.monotonic() + wait
     print("结果 | 检查项 | 详情")
     print(" OK  | 配置 | JSON、工作区路径与权限校验通过")
-    for alias, area in settings.工作区.items():
+    for index, (alias, area) in enumerate(settings.工作区.items(), 1):
+        if redact:
+            alias = f"工作区 {index}"
         print(
             f" OK  | {alias} | write={area.可写} git_write={area.可提交} git_remote={area.可远端} tasks={len(area.任务)}"
         )
@@ -153,7 +160,9 @@ def doctor(
     if any(row[0] == "FAIL" for row in rows):
         print("未通过体检，未输出连接地址。请检查 logs 目录，修复后重跑 doctor。")
         return 1
-    if dep.domain:
+    if dep.domain and redact:
+        print("体检通过，已隐藏连接地址。")
+    elif dep.domain:
         print(
             "请仅粘贴到 Gemini → Connectors → Custom App，完整地址等同密钥，不要转发或写入日志。"
         )

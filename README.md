@@ -5,8 +5,10 @@
 | 你的情况 | 从这里开始 |
 | --- | --- |
 | A · 个人用户，自己选公网入口 | [5 分钟快速上手](#个人安装) |
-| B · 同事，已收到专属子域名和 Token | [2 分钟三步接入](docs/guides/team-onboarding.md) |
-| C · 管理员，给团队分配或回收地址 | [团队管理员手册](docs/guides/team-admin.md) |
+| B · 收到团队邀请或独立凭据的同事 | [交给本机 AI Agent 部署](docs/guides/team-agent.md) · [员工三步接入](docs/guides/team-onboarding.md) |
+| C · 管理员，给团队开放自助接入 | [一次部署、共享口令和紧急重置](docs/guides/team-admin.md) |
+
+**团队接入**只需管理员部署一次。员工将不含口令的邀请和获准的目录交给本机 Agent，亲自在私密输入框填写公司口令，最后把连接地址粘贴进 Gemini。每台电脑自动获得独立隧道，无需员工注册 Cloudflare。口令和隧道凭据不设项目级到期日，可换口令、单台撤销或全员重置。
 
 **先确认 Gemini 有入口。** 打开 [Gemini 网页版](https://gemini.google.com/)，检查 Settings → Connected Apps → Custom apps，也可能显示为 Connectors → Custom App。按 [Google 当前说明](https://support.google.com/gemini/answer/17209137?hl=en)，需年满 18 岁、位于美国、使用个人 Google 账号、开启历史记录并使用英文界面，工作或学校账号暂不支持。公司项目还须得到组织许可，不能把未获准的内容接入个人账号。
 
@@ -72,7 +74,7 @@ sh scripts/setup.sh doctor --wait 60
 ## 接入 Gemini
 
 1. 在 [Gemini 网页版](https://gemini.google.com/) 打开 **Settings → Connected Apps → Custom apps → Add a custom app**。若界面显示 **Connectors**，选择 **Custom App**。
-2. 在 MCP server URL 一栏粘贴 `doctor` 最后显示的完整 HTTPS 地址。保留整个随机路径。不要填写裸域名、普通 `/mcp`、Tunnel Token 或 ngrok Authtoken。
+2. 在 MCP server URL 一栏粘贴团队接入时自动复制的地址，或个人模式 `doctor` 最后显示的完整 HTTPS 地址。保留整个随机路径。不要填写裸域名、普通 `/mcp`、Tunnel Token 或 ngrok Authtoken。
 3. 点 **Next**。如有名称栏，填写 `EasyToolbox`。本向导用地址中的随机路径鉴权，无需额外的 OAuth 客户端凭据。若页面强制要求其他认证，请先核实客户端是否兼容。
 4. 核对应用、工具与数据范围。理解并接受页面所列风险后，再勾选确认并点 **Connect**。回到新对话，输入 `@` 选中刚连接的应用，发送下面的只读指令。
 
