@@ -1,2 +1,2 @@
-VERSION = "unreleased"
-__version__ = "0.dev0"
+VERSION = "2026-12-24-R1"
+__version__ = "2026.12.24.1"
