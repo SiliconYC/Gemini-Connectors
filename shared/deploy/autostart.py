@@ -75,7 +75,8 @@ if ($env:GC_ACTION -eq 'uninstall') {
     exit 0
 }
 $principal=New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
-$settings=New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -Hidden
+# 普通优先级。默认的后台优先级在繁忙机器上可能使冷启动超过体检等待时间。
+$settings=New-ScheduledTaskSettingsSet -Priority 5 -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -Hidden
 $trigger=New-ScheduledTaskTrigger -AtLogOn -User $user
 if ($env:GC_ROLE -eq 'tunnel') {$trigger.Delay='PT10S'}
 $action=New-ScheduledTaskAction -Execute $env:GC_EXE -Argument $env:GC_ARGS -WorkingDirectory $env:GC_HOME

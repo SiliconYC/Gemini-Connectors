@@ -34,6 +34,7 @@ def test_windows_task(home: Path, monkeypatch: pytest.MonkeyPatch):
             "Limited",
             "Interactive",
             "PT10S",
+            "-Priority 5",
             "RestartCount 3",
             "IgnoreNew",
             "[TimeSpan]::Zero",
