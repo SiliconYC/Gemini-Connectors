@@ -1,0 +1,2 @@
+# Runtime only. Python 3.11+ with the Streamable HTTP SDK.
+mcp>=2.4,<3

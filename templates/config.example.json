@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8765,
+    "auth_token": "",
+    "allowed_hosts": [],
+    "allowed_origins": [],
+    "backup_dir": "~/.gemini-connectors/backups",
+    "max_file_size_mb": 2,
+    "max_read_bytes": 18432,
+    "max_output_chars": 16000,
+    "default_timeout_sec": 60,
+    "max_timeout_sec": 300
+  },
+  "default_workspace": "main",
+  "workspaces": {
+    "main": {
+      "root": "~/Documents/my-project",
+      "write": false,
+      "git_write": false,
+      "git_remote": false,
+      "protected_branches": [
+        "main",
+        "master"
+      ],
+      "protected_paths": [],
+      "tasks": {
+        "status": {
+          "command": "git",
+          "args": [
+            "status",
+            "--short"
+          ],
+          "cwd": "."
+        }
+      }
+    }
+  }
+}
