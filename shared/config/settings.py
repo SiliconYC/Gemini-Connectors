@@ -1,5 +1,4 @@
 # ◑ 导入
-import json
 import os
 import re
 from pathlib import Path
@@ -28,22 +27,6 @@ def _检查名称(arg_名称: str) -> None:
         or api_保留名(arg_名称)
     ):
         raise ValueError("别名或配置名非法")
-
-
-def api_配置路径(arg_文件: str | None = None, arg_方案: str | None = None) -> Path:
-    if arg_方案 is not None:
-        _检查名称(arg_方案)
-        文件 = api_本机目录() / "profiles" / f"{arg_方案}.json"
-    elif arg_文件 is not None:
-        文件 = Path(arg_文件)
-    elif "GEMINI_CONNECTORS_CONFIG" in os.environ:
-        文件 = Path(os.environ["GEMINI_CONNECTORS_CONFIG"])
-    else:
-        文件 = api_本机目录() / "config.json"
-    结果 = 文件.expanduser().resolve()
-    if 结果.is_relative_to(程序根):
-        raise ValueError("本机配置必须位于程序仓库外")
-    return 结果
 
 
 class 严格模型_基类(BaseModel):
@@ -105,7 +88,6 @@ class 服务_类(严格模型_基类):
 
     主机: str = Field("127.0.0.1", alias="host", pattern=r"^[a-zA-Z0-9.:-]+$")
     端口: int = Field(8765, alias="port", ge=1, le=65535)
-    令牌: str = Field("", alias="auth_token", repr=False, pattern=r"^[!-~]*$")
     允许主机: list[str] = Field(default_factory=list, alias="allowed_hosts")
     来源: list[str] = Field(default_factory=list, alias="allowed_origins")
     备份: Path = Field(
@@ -132,10 +114,10 @@ class 配置_类(严格模型_基类):
     默认: str = Field(alias="default_workspace")
     工作区: dict[str, 工作区_类] = Field(alias="workspaces", min_length=1)
 
-    def api_预检(self, arg_文件: Path, arg_允许外网: bool = False) -> None:
+    def api_预检(self, arg_文件: Path) -> None:
         服务 = self.服务
-        if not arg_允许外网 and not api_回环(服务.主机):
-            raise ValueError("非回环地址需要 --allow-non-loopback")
+        if not api_回环(服务.主机):
+            raise ValueError("服务只能监听回环地址")
         for 主机 in 服务.允许主机:
             # 只允许具体 Host，可携带端口，禁止 SDK 的通配符和 URL 路径。
             if not 主机.isascii():
@@ -173,25 +155,3 @@ class 配置_类(严格模型_基类):
                     or any("\0" in 项 for 项 in [任务.命令, *任务.参数])
                 ):
                     raise ValueError(f"任务名称、命令或目录无效 {名}")
-
-
-def api_加载(
-    arg_文件: Path,
-    arg_主机: str | None = None,
-    arg_端口: int | None = None,
-    arg_允许外网: bool = False,
-) -> 配置_类:
-    if not arg_文件.is_file():
-        raise ValueError("缺少配置，请运行 python scripts/init_config.py")
-    数据 = json.loads(arg_文件.read_text(encoding="utf-8-sig"))
-    if not isinstance(数据, dict) or not isinstance(
-        数据.setdefault("server", {}), dict
-    ):
-        raise TypeError("配置及 server 必须为对象")
-    if arg_主机 is not None:
-        数据["server"]["host"] = arg_主机
-    if arg_端口 is not None:
-        数据["server"]["port"] = arg_端口
-    配置 = 配置_类.model_validate_json(json.dumps(数据))
-    配置.api_预检(arg_文件, arg_允许外网)
-    return 配置

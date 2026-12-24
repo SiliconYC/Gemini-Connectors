@@ -77,6 +77,6 @@ def test_legacy_dir_never_bootstrapped(home: Path):
     home.mkdir(mode=0o700)
     legacy = home / "config.json"
     legacy.write_text('{"version":1}', encoding="utf8")
-    with pytest.raises(SetupError, match="旧版"):
+    with pytest.raises(SetupError, match="非标准"):
         bootstrap.bootstrap(["init"])
     assert list(home.iterdir()) == [legacy]

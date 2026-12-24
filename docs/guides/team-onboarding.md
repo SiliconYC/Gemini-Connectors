@@ -41,7 +41,7 @@ sh ./Gemini-Connectors/scripts/setup.sh init --mode cloudflare-token --autostart
 | 找不到项目 | 使用已有项目的完整路径，不能选本仓库或整个用户目录 |
 | 体检失败或找不到地址 | 在原父目录执行下方对应命令。仍失败时只报告检查项、状态码和子域名 |
 | Token 失效 | 联系管理员重新签发，只重跑第二行。沿用原域名和受保护路径，在询问沿用隧道凭据时选 `n`，粘贴新 Token |
-| 旧版配置或端口冲突 | 保留原配置，参照[排错速查](cloudflare-tunnel.md#排错速查)，不要删除旧目录或结束陌生进程 |
+| 配置目录或端口冲突 | 保留原配置，参照[排错速查](cloudflare-tunnel.md#排错速查)，不要删除旧目录或结束陌生进程 |
 
 Windows PowerShell 复查命令
 

@@ -2,22 +2,9 @@
 
 通过官方 MCP Python SDK 的 Streamable HTTP 接口访问本机工作区。首次部署按[快速上手](../../README.md)运行向导。向导在本机配置目录保存 `config.json`，其中 `deployment` 记录连接方式与受保护路径凭据。请使用同一套 `setup` 入口运行和体检。
 
-## 手工 Bearer 部署
-
-仅用于能发送 Bearer 请求头的受信客户端。旧版 [配置模板](../../templates/config.example.json) 与向导配置独立。模板默认没有认证凭据，禁止直接发布到公网。请先按[环境说明](../../docs/environments/python.md)准备 Python，在代码仓根目录运行以下命令。
-
-```sh
-python -X utf8 scripts/init_config.py --alias main --root "~/Documents/my-project"
-python -X utf8 scripts/run_easy_toolbox.py --check-only
-```
-
-启动前在仓库外设置 `server.auth_token`，使用足够长的随机值。再运行 `python -X utf8 scripts/run_easy_toolbox.py`。默认监听 `127.0.0.1:8765`，客户端访问 `/mcp` 并提供 Bearer 请求头。向导提供的路径认证仅适用于新版入口。
-
-手工脚本支持 `--config`，服务端另支持 `--profile`。显式选项优先于 `GEMINI_CONNECTORS_CONFIG`。请为旧版和向导使用不同的本机配置目录，见[隔离说明](../../docs/guides/cloudflare-tunnel.md)。
-
 ## 工作区与权限
 
-[完整示例](examples/easy-toolbox.example.json) 和[仓库模板](../../templates/config.example.json) 均使用 `version: 1`。请明确指定 `default_workspace`。调用工具时省略 `workspace` 会使用默认工作区，只有 `get_workspace_info` 在省略时列出所有工作区摘要。
+[配置示例](examples/easy-toolbox.example.json) 和[仓库模板](../../templates/config.example.json) 均使用 `version: 1`。示例中的路径密钥刻意留空，不能直接用作运行配置。请运行 `init`，由向导生成密钥，并明确指定 `default_workspace`。调用工具时省略 `workspace` 会使用默认工作区，只有 `get_workspace_info` 在省略时列出所有工作区摘要。
 
 | 工具 | 权限与行为 |
 | --- | --- |

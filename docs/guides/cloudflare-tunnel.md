@@ -93,9 +93,9 @@ Cloudflare 用户可按[管理员手册](team-admin.md)自行创建一条隧道�
 - 首次非交互运行默认为 `manual` 且不安装自启。Cloudflare 和 ngrok 分别使用临时环境变量 `CF_TUNNEL_TOKEN` 和 `NGROK_AUTHTOKEN`。不要将真实值拼到命令行、任务配置或仓库文件。不便安全注入时请使用交互式隐藏输入。
 - 重跑默认保留路径。`--rotate-path` 生成新路径，重启后立即更新 Gemini。更换域名或隧道提供者时建议同步轮换。`--autostart` 安装或更新登录任务并执行体检。`--no-autostart` 跳过安装。见[前台启动与自启](autostart.md)。
 
-## 旧部署和多实例
+## 多实例
 
-旧版 `config.json` 及手工任务不会被新向导接管。需要并行试用时，先设置新的目录，例如 PowerShell 中的 `$env:GEMINI_CONNECTORS_HOME = "$HOME\.gemini-connectors-test"` 或终端中的 `export GEMINI_CONNECTORS_HOME="$HOME/.gemini-connectors-test"`。再执行 `init --port 9876 --mode manual --no-autostart`。每次启动、体检和卸载都使用相同的目录变量。
+需要并行试用时，先设置新的目录，例如 PowerShell 中的 `$env:GEMINI_CONNECTORS_HOME = "$HOME\.gemini-connectors-test"` 或终端中的 `export GEMINI_CONNECTORS_HOME="$HOME/.gemini-connectors-test"`。再执行 `init --port 9876 --mode manual --no-autostart`。每次启动、体检和卸载都使用相同的目录变量。
 
 域名、隧道凭据、路径、监听端口和登录任务应按设备独立使用。迁移时先验证新实例，再切换客户端。不要将旧凭据文件直接复制给另一用户。
 

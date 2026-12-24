@@ -8,6 +8,8 @@ from pathlib import Path
 
 import httpx2
 
+from shared.version import VERSION
+
 from . import autostart
 from .config import Installation
 from .paths import SetupError
@@ -48,7 +50,7 @@ def probe(settings: Installation, base: str) -> str:
             {
                 "protocolVersion": "2025-11-25",
                 "capabilities": {},
-                "clientInfo": {"name": "doctor", "version": "1"},
+                "clientInfo": {"name": "doctor", "version": VERSION},
             },
             1,
         )
@@ -57,6 +59,9 @@ def probe(settings: Installation, base: str) -> str:
             or not result["protocolVersion"]
         ):
             raise SetupError("MCP 初始化失败。")
+        info = result.get("serverInfo")
+        if not isinstance(info, dict) or info.get("version") != VERSION:
+            raise SetupError("MCP 服务版本与当前程序不一致，请重启服务。")
         headers["MCP-Protocol-Version"] = result["protocolVersion"]
         send("notifications/initialized", {}, None)
         tools = send("tools/list", {}, 2).get("tools", [])
@@ -67,7 +72,7 @@ def probe(settings: Installation, base: str) -> str:
             or {t["name"] for t in tools} != expected
         ):
             raise SetupError("工具清单与本机配置不一致，请重启。")
-        return f"/mcp 401，MCP 握手和 {len(tools)} 项工具通过"
+        return f"/mcp 401，MCP {VERSION} 握手和 {len(tools)} 项工具通过"
 
 
 def doctor(

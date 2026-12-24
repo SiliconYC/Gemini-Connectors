@@ -90,15 +90,4 @@ systemctl --user status "$label.service"
 
 - `Running` 表示任务在运行，仍需 `doctor` 验证 HTTP 和 MCP。`Absent` 表示没有任务，主动选择前台运行时允许跳过。
 - `Ready` 或 `Stopped` 时核对 Python 与代码仓路径、端口冲突及配置目录权限。用前台命令复现故障时，先卸载任务，避免与自动重试竞争。
-- 旧版手工任务与新向导独立。不要直接覆盖旧配置、删除目录或把两个实例指向同一端口。[隧道故障与迁移](cloudflare-tunnel.md)
-
-## 识别旧版 Windows 任务
-
-已有部署可能使用以下固定名称。可运行 `Get-ScheduledTask -TaskName 'EasyToolbox-Server','EasyToolbox-Cloudflared'` 只读查看。向导的 `install` 和 `uninstall` 不接管这些任务。
-
-| 旧任务名 | 当前用户登录时 | 原有本机脚本 | 日志 |
-| --- | --- | --- | --- |
-| `EasyToolbox-Server` | 立即 | `start-easy-toolbox.ps1` | `logs/server.log` |
-| `EasyToolbox-Cloudflared` | 延迟 10 秒 | `start-cloudflared-win.ps1` | `logs/cloudflared.log` |
-
-上表中的文件均位于旧部署的用户配置目录。新版 `doctor` 只识别向导创建的配置，出现“拒绝接管”时请用现有部署的检查工具，勿覆盖配置或重置凭据。仅在维护旧实例时才把前面的手动启停命令换成旧任务名，按原方案保留其本机脚本。新安装无需创建这些文件。
+- 更新代码后请重新运行登录任务安装命令。体检会检查 MCP 服务汇报的版本是否与当前程序一致。[隧道排错](cloudflare-tunnel.md#排错速查)

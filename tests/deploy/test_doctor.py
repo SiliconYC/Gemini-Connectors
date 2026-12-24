@@ -21,6 +21,16 @@ def test_real_service(home: Path, settings: Installation):
         settings.服务.端口 = sock.getsockname()[1]
     settings.write(home)
     command = [sys.executable, "-B", "-X", "utf8", str(ENTRY), "run", "server"]
+    # Windows venv 的 python.exe 是转发启动器。与登录任务共用作业对象，
+    # 确保测试停止启动器时真正持有监听端口的子进程也退出。
+    if sys.platform == "win32":
+        command = [
+            str(Path(sys.base_prefix) / "python.exe"),
+            "-I",
+            "-B",
+            str(ENTRY.with_name("windows_job.py")),
+            *command,
+        ]
     with subprocess.Popen(
         command,
         stdout=subprocess.DEVNULL,
@@ -65,6 +75,10 @@ def test_real_service(home: Path, settings: Installation):
         finally:
             process.terminate()
             process.wait(timeout=10)
+    for _ in range(60):
+        if not runtime.running(home, "server"):
+            break
+        time.sleep(0.05)
     assert not runtime.running(home, "server")
     assert settings.deployment.path not in (home / "logs/server.log").read_text(
         encoding="utf8"
@@ -96,7 +110,7 @@ def test_doctor_success(
         if data["method"] == "notifications/initialized":
             return httpx2.Response(202)
         result = (
-            {"protocolVersion": "2025-11-25"}
+            {"protocolVersion": "2025-11-25", "serverInfo": {"version": doctor.VERSION}}
             if data["method"] == "initialize"
             else {"tools": [{"name": t.name} for t in 注册表_类(settings).工具]}
         )
@@ -188,7 +202,11 @@ def test_reject_invalid_mcp_after_proof(
         data = json.loads(req.content)
         if "id" not in data:
             return httpx2.Response(202)
-        result = {"protocolVersion": "2025-11-25"} if data["id"] == 1 else {"tools": []}
+        result = (
+            {"protocolVersion": "2025-11-25", "serverInfo": {"version": doctor.VERSION}}
+            if data["id"] == 1
+            else {"tools": []}
+        )
         return httpx2.Response(
             200, json={"id": data["id"], "jsonrpc": "2.0", "result": result}
         )

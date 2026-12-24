@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gemini-connectors"
+description = "Workspace-scoped MCP tools for Gemini"
+dynamic = ["version", "dependencies"]
+readme = "README.md"
+requires-python = ">=3.11"
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
+
+[project.scripts]
+easy-toolbox = "shared.deploy.cli:main"
+
+[tool.setuptools]
+packages = [
+    "shared", "shared.auth", "shared.backup", "shared.config", "shared.deploy",
+    "shared.limits", "shared.path_guard", "src", "src.tools"
+]
+py-modules = ["scripts.connector", "scripts.windows_job"]
+package-dir = {src = "connectors/easy-toolbox/src"}
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = {attr = "shared.version.__version__"}
+dependencies = {file = ["requirements.txt"]}

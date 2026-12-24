@@ -1,7 +1,7 @@
 # ◑ 导入
 import asyncio
 import json
-import os
+import secrets
 import socket
 
 import httpx2
@@ -9,9 +9,10 @@ import pytest
 import uvicorn
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
-from src.server import api_应用
 
 from shared.config.settings import 任务_类, 配置_类
+from shared.deploy.config import Deployment, Installation, protect
+from shared.deploy.runtime import protected_app
 
 
 # ◕ 功能
@@ -19,10 +20,8 @@ from shared.config.settings import 任务_类, 配置_类
 def test_真实服务(配置: 配置_类, arg_数量: int):
     区 = 配置.工作区["main"]
     (区.根 / "hello.txt").write_bytes(b"hello")
-    配置.服务.令牌 = os.urandom(16).hex()
     if arg_数量 == 11:
         配置.服务.允许主机 = ["tools.example.org"]
-        配置.服务.令牌 = ""
     if arg_数量 == 13:
         配置.工作区["other"] = 区.model_copy(deep=True)
         区.可远端 = True
@@ -30,15 +29,30 @@ def test_真实服务(配置: 配置_类, arg_数量: int):
         区.任务["status"] = 任务_类.model_validate(
             {"command": "git", "args": ["status"]}
         )
-    asyncio.run(_服务测试(配置, arg_数量))
+    实例 = Installation.model_validate(
+        {
+            **配置.model_dump(by_alias=True),
+            "deployment": Deployment(
+                mode="manual",
+                path_key=protect(secrets.token_urlsafe(32)),
+                credential="",
+            ),
+        }
+    )
+    asyncio.run(_服务测试(实例, arg_数量))
 
 
-async def _服务测试(arg_配置: 配置_类, arg_数量: int):
+async def _服务测试(arg_配置: Installation, arg_数量: int):
     with socket.socket() as 套接字:
         套接字.bind(("127.0.0.1", 0))
-        地址 = f"http://127.0.0.1:{套接字.getsockname()[1]}/mcp"
+        地址 = f"http://127.0.0.1:{套接字.getsockname()[1]}" + arg_配置.deployment.path
         服务 = uvicorn.Server(
-            uvicorn.Config(api_应用(arg_配置), log_level="warning", ws="none")
+            uvicorn.Config(
+                protected_app(arg_配置),
+                access_log=False,
+                log_level="warning",
+                ws="none",
+            )
         )
         运行 = asyncio.create_task(服务.serve(sockets=[套接字]))
         try:
@@ -49,9 +63,12 @@ async def _服务测试(arg_配置: 配置_类, arg_数量: int):
                         pytest.fail("服务提前停止")
                     await asyncio.sleep(0.02)
                 async with httpx2.AsyncClient(trust_env=False) as 会话:
-                    if arg_配置.服务.令牌:
-                        assert (await 会话.post(地址)).status_code == 401
-                        会话.headers["Authorization"] = "Bearer " + arg_配置.服务.令牌
+                    assert (
+                        await 会话.post(
+                            地址.removesuffix(arg_配置.deployment.path) + "/mcp",
+                            headers={"Authorization": "Bearer invalid"},
+                        )
+                    ).status_code == 401
                     for 主机 in [
                         "bad.example",
                         "tools.example.org:8443",

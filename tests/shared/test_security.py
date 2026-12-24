@@ -9,9 +9,9 @@ import pytest
 from starlette.datastructures import Headers
 from starlette.responses import Response
 
-from shared.auth.security import 鉴权_类
+from shared.auth.security import 来源检查_类
 from shared.backup.storage import api_搬入
-from shared.config.settings import api_加载, api_配置路径, 配置_类
+from shared.config.settings import 配置_类
 from shared.path_guard.guard import api_检查根, api_路径
 
 
@@ -112,16 +112,10 @@ def test_预检(配置: 配置_类, tmp_path: Path, monkeypatch: pytest.MonkeyPa
             api_检查根(根, True)
     monkeypatch.setenv("GEMINI_CONNECTORS_HOME", str(tmp_path))
     monkeypatch.setenv("GEMINI_CONNECTORS_CONFIG", str(tmp_path / "env"))
-    assert api_配置路径() == tmp_path / "env"
-    assert api_配置路径(None, "local") == tmp_path / "profiles" / "local.json"
-    文件 = api_配置路径(str(tmp_path / "settings.json"))
-    with pytest.raises(ValueError, match="回环"):
-        api_加载(文件, "0.0.0.0")
-    assert api_加载(文件, "0.0.0.0", 9000, True).服务.端口 == 9000
-    with pytest.raises(ValueError, match="init_config"):
-        api_加载(tmp_path / "missing")
-    with pytest.raises(ValueError):
-        api_配置路径(None, "../x")
+    from shared.deploy.paths import SetupError, home_dir
+
+    with pytest.raises(SetupError, match="GEMINI_CONNECTORS_CONFIG"):
+        home_dir()
 
 
 @pytest.mark.parametrize(
@@ -143,20 +137,16 @@ def test_主机白名单(配置: 配置_类, tmp_path: Path, arg_主机: str):
         配置.api_预检(tmp_path / "settings.json")
 
 
-def test_来源与令牌():
-    凭据 = os.urandom(8).hex()
-    鉴权 = 鉴权_类(Response(), 凭据, ["https://test.example"])
-    assert 鉴权.api_校验(Headers()) == 401
-    assert 鉴权.api_校验(Headers({"Authorization": "Bearer invalid"})) == 401
-    头 = {"Authorization": "Bearer " + 凭据}
-    assert 鉴权.api_校验(Headers(头)) == 200
+def test_来源():
+    鉴权 = 来源检查_类(Response(), ["https://test.example"])
+    assert 鉴权.api_校验(Headers()) == 200
     for 来源 in [
         "https://test.example",
         "http://localhost:8000",
         "http://[::1]",
         "https://127.0.0.1",
     ]:
-        assert 鉴权.api_校验(Headers(头 | {"Origin": 来源})) == 200
+        assert 鉴权.api_校验(Headers({"Origin": 来源})) == 200
     for 来源 in [
         "null",
         "http://localhost@other.example",
@@ -164,7 +154,7 @@ def test_来源与令牌():
         "http://localhost:123/path",
         "",
     ]:
-        assert 鉴权.api_校验(Headers(头 | {"Origin": 来源})) == 403
+        assert 鉴权.api_校验(Headers({"Origin": 来源})) == 403
 
 
 def test_跨卷(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

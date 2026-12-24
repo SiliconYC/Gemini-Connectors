@@ -12,6 +12,7 @@ from mcp.server.lowlevel import Server
 from pydantic import BaseModel, ConfigDict, create_model
 
 from shared.limits.control import api_截断
+from shared.version import VERSION
 
 from .tools.files_read import 读取_类
 from .tools.files_write import 写入_类
@@ -161,7 +162,7 @@ class 注册表_类:
     def api_服务(self) -> Server[dict[str, Any]]:
         return Server(
             "easy-toolbox",
-            version="1.0.0",
+            version=VERSION,
             on_list_tools=self.api_列表,
             on_call_tool=self.api_调用,
         )

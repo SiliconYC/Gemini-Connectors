@@ -1,4 +1,4 @@
-"""安装目录和旧部署保护。引导器在创建虚拟环境前也使用这些检查。"""
+"""安装目录与配置边界。引导器在创建虚拟环境前也使用这些检查。"""
 
 import json
 import os
@@ -72,7 +72,7 @@ def home_dir() -> Path:
             or data["deployment"].get("format") != "easy-toolbox-v1"
         ):
             raise SetupError(
-                "检测到旧版或其他配置，已拒绝接管。请设置独立的 GEMINI_CONNECTORS_HOME 和端口。"
+                "检测到非标准配置，已拒绝覆盖。请设置独立的 GEMINI_CONNECTORS_HOME 和端口。"
             )
         if os.name != "nt" and (
             cfg.stat().st_uid != os.getuid() or stat.S_IMODE(cfg.stat().st_mode) & 0o077

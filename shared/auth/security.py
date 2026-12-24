@@ -1,5 +1,4 @@
 # ◑ 导入
-import hmac
 import ipaddress
 import re
 from typing import TYPE_CHECKING
@@ -38,8 +37,8 @@ def api_来源主机(arg_来源: str) -> str:
     return 解析.hostname
 
 
-class 鉴权_类:
-    """校验所有 HTTP 请求的凭据与来源。
+class 来源检查_类:
+    """校验所有 HTTP 请求的来源。
 
     更新日志：
     2026.12.21 - 建立。
@@ -48,20 +47,12 @@ class 鉴权_类:
     def __init__(
         self,
         arg_应用: "ASGIApp",
-        arg_令牌: str,
         arg_来源: list[str],
     ):
         self.应用 = arg_应用
-        self.凭据 = f"Bearer {arg_令牌}".encode() if arg_令牌 else b""
         self.来源 = {项.lower() for 项 in arg_来源}
 
     def api_校验(self, arg_请求头: Headers) -> int:
-        凭据 = arg_请求头.getlist("authorization")
-        if self.凭据 and (
-            len(凭据) != 1
-            or not hmac.compare_digest(凭据[0].encode("latin1"), self.凭据)
-        ):
-            return 401
         来源 = arg_请求头.getlist("origin")
         if 来源:
             try:
@@ -84,7 +75,6 @@ class 鉴权_类:
                 响应 = PlainTextResponse(
                     "拒绝访问",
                     状态,
-                    headers={"WWW-Authenticate": "Bearer"} if 状态 == 401 else {},
                 )
                 await 响应(arg_范围, arg_接收, arg_发送)
                 return

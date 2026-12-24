@@ -20,7 +20,7 @@ from shared.deploy.paths import (
 
 
 def bootstrap(args: list[str]) -> int:
-    if "-h" in args or "--help" in args:
+    if "-h" in args or "--help" in args or args == ["--version"]:
         parser().parse_args(args)
         return 0
     home = home_dir()

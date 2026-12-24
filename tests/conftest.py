@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from shared.config.settings import api_加载, 配置_类
+from shared.config.settings import 配置_类
 
 
 # ◕ 功能
@@ -31,4 +31,6 @@ def 配置(tmp_path: Path) -> 配置_类:
         ),
         encoding="utf-8",
     )
-    return api_加载(文件)
+    data = 配置_类.model_validate_json(文件.read_bytes())
+    data.api_预检(文件)
+    return data

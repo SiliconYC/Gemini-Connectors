@@ -3,6 +3,8 @@
 import argparse
 from typing import Literal, get_args
 
+from shared.version import VERSION
+
 Mode = Literal["cloudflare-token", "tailscale-funnel", "ngrok", "manual"]
 MODES = get_args(Mode)
 
@@ -56,6 +58,7 @@ def parser() -> argparse.ArgumentParser:
     cli = argparse.ArgumentParser(
         prog="connector", description="配置和检查 easy-toolbox"
     )
+    cli.add_argument("--version", action="version", version=VERSION)
     cli.add_argument("--home", help=argparse.SUPPRESS)
     commands = cli.add_subparsers(dest="command", required=True)
     options(commands.add_parser("init", help="初始化或更新工作区和连接方式"))

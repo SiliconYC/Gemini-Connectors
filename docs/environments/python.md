@@ -35,3 +35,25 @@ python -X utf8 scripts/audit_public.py --history
 将需要额外排除的组织名、个人名、域名等通过临时环境变量 `GC_AUDIT_TERMS` 传入，多个值用逗号分隔，不要把实际词表提交到仓库。默认检查工作树、未跟踪文件以及被忽略的本机敏感文件。`--history` 检查本地所有引用可达的历史文件版本。命中时返回非零状态，只显示文件、行号和规则名。
 
 工作树通过不代表旧提交、作者元数据、远程引用或外部附件可公开。发布前人工核查授权、历史和制品。历史含内部信息时，可从审核后的提交导出干净快照，另建公开仓库。不要直接发布旧历史。
+
+## 维护者发版
+
+在 `main` 分支的独立 Python 3.11+ 开发环境运行，先提交代码和文档，确保没有其他未提交改动。首次安装工具，然后同步远端和所有标签。
+
+```sh
+python -m pip install -r requirements.txt pytest pyright ruff build "setuptools>=77" wheel
+git pull --ff-only origin main
+git fetch origin --tags
+```
+
+在 [RELEASE_NOTES.md](../../RELEASE_NOTES.md) 的注释下写本次要点，建议每条一行。仅保存，不要自行暂存。预览不会写文件。确认后再执行正式发布。
+
+```sh
+python -X utf8 scripts/release.py preview
+python -X utf8 scripts/release.py publish
+```
+
+- 本地日期与[累计历史](../../CHANGELOG.md)决定版本。每次追加一个版本，R 后的序号从 1 开始，跨天和跨年不清零。Git 标签、MCP 和 CLI 使用展示版，Python 包使用四段数字，例如 `2026-12-24-R1` 对应 `2026.12.24.1`。配置中的 `version` 表示配置格式，独立于软件版本。
+- 若要先在本机验收，可在预览后运行 `python -X utf8 scripts/release.py prepare`，此时只生成历史和版本模块。重启服务并运行 `doctor` 后再执行 `publish`，不会重复归档。
+- 正式发布会校验本地及远端版本标签、脱敏、测试、类型、格式、源码包与 wheel。门禁通过后清空草稿，提交版本文件，创建带注释的标签并原子推送 `main` 和该标签。GitHub Release 页面可在推送后基于该标签另行创建。
+- 门禁失败时保留草稿。若要改写要点或跨日重新准备，先确认 `CHANGELOG.md` 和 `shared/version.py` 中只有未发布的自动生成内容，再用 `git restore --worktree -- CHANGELOG.md shared/version.py` 恢复两份生成文件。若提交及标签已生成、仅推送失败，修复网络或权限后运行 `python -X utf8 scripts/release.py retry`。不要移动已发布标签。

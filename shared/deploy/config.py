@@ -1,4 +1,4 @@
-"""向导专用配置，旧版入口的严格模型会拒绝误用此文件。"""
+"""服务、向导和体检共用的标准配置。"""
 
 import base64
 import ctypes
@@ -108,10 +108,10 @@ class Deployment(严格模型_基类):
 
     @property
     def path(self) -> str:
-        return "/mcp-" + reveal(self.path_key)
+        return "/" + reveal(self.path_key) + "/mcp"
 
     def check(self) -> None:
-        if not re.fullmatch(r"/mcp-[A-Za-z0-9_-]{43}", self.path):
+        if not re.fullmatch(r"/[A-Za-z0-9_-]{43}/mcp", self.path):
             raise SetupError("受保护路径无效，请检查配置。")
         if self.domain and domain_name(self.domain) != self.domain:
             raise SetupError("域名格式无效。")
@@ -139,11 +139,7 @@ class Installation(配置_类):
         self.deployment.check()
         svc = self.服务
         domain = self.deployment.domain
-        if (
-            svc.主机 != "127.0.0.1"
-            or svc.令牌
-            or svc.允许主机 != ([domain] if domain else [])
-        ):
+        if svc.主机 != "127.0.0.1" or svc.允许主机 != ([domain] if domain else []):
             raise SetupError("请检查回环监听、路径认证和 allowed_hosts 设置。")
         if svc.备份 != home / "backups":
             raise SetupError("向导备份目录必须位于独立配置目录下。")

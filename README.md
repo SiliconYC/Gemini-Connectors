@@ -95,7 +95,11 @@ sh scripts/setup.sh doctor --wait 60
 ## 运行与维护
 
 - Windows 10/11 使用用户级任务计划程序，macOS 使用 LaunchAgents，Linux 可使用用户级 systemd。各平台均可前台运行。[自启、卸载与日志](docs/guides/autostart.md)
-- 已有旧版配置时，向导拒绝覆盖。可保留旧服务，另设 `GEMINI_CONNECTORS_HOME`、端口和域名。[环境与开发验证](docs/environments/python.md)
+- 运行多个实例时，为每个实例单独设置 `GEMINI_CONNECTORS_HOME`、端口和域名。[环境与开发验证](docs/environments/python.md)
+
+## 版本与发布
+
+运行 `.\scripts\setup.ps1 --version` 或 `sh scripts/setup.sh --version` 查看当前版本。版本格式为 `YYYY-MM-DD-R<N>`，R 后为全项目累计发布次数，跨年仍递增。可查看[全部版本记录](CHANGELOG.md)和[维护者发版步骤](docs/environments/python.md#维护者发版)。
 
 ## 许可
 
